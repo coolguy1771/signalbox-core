@@ -11,7 +11,7 @@ require (
 	github.com/coolguy1771/signalbox-sdk v0.0.0
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/exaring/otelpgx v0.14.0
-	github.com/getkin/kin-openapi v0.153.0
+	github.com/getkin/kin-openapi v0.154.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.14.1
