@@ -1,0 +1,31 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: internal/postgres/migrations
+    queries: internal/postgres/queries
+    gen:
+      go:
+        package: query
+        out: internal/postgres/query
+        sql_package: pgx/v5
+        emit_pointers_for_null_types: true
+        omit_unused_structs: true
+        emit_empty_slices: true
+        initialisms: [id, url]
+        overrides:
+          # sqlc does not look through domains, and a type needs one entry for NOT NULL
+          # columns and one for nullable columns.
+          - {db_type: core.id, go_type: string}
+          - {db_type: core.id, nullable: true, go_type: {type: string, pointer: true}}
+          - {db_type: core.commit_sha, go_type: string}
+          - {db_type: core.commit_sha, nullable: true, go_type: {type: string, pointer: true}}
+          - {db_type: core.permission_id, go_type: string}
+          - {db_type: core.permission_id, nullable: true, go_type: {type: string, pointer: true}}
+          - {db_type: core.sha256, go_type: string}
+          - {db_type: core.sha256, nullable: true, go_type: {type: string, pointer: true}}
+          - {db_type: timestamptz, go_type: time.Time}
+          - {db_type: timestamptz, nullable: true, go_type: {import: time, type: Time, pointer: true}}
+          - {db_type: pg_catalog.timestamptz, go_type: time.Time}
+          - {db_type: pg_catalog.timestamptz, nullable: true, go_type: {import: time, type: Time, pointer: true}}
+          - {db_type: interval, go_type: time.Duration}
+          - {db_type: pg_catalog.interval, go_type: time.Duration}

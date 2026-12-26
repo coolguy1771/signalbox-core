@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>coolguy1771/signalbox"],
+  "ignorePaths": [],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The PostgreSQL image that the tests start",
+      "managerFilePatterns": ["/^test/.+_test\\.go$/"],
+      "matchStrings": ["\"(?<depName>postgres):(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]+)\""],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

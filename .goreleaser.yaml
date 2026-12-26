@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+project_name: signalbox-core
+
+before:
+  hooks:
+    - go mod tidy -diff
+
+builds:
+  - id: signalbox-api
+    main: ./cmd/signalbox-api
+    binary: signalbox-api
+    env: &env [CGO_ENABLED=0]
+    goos: &goos [linux]
+    goarch: &goarch [amd64, arm64]
+    flags: &flags [-trimpath]
+    ldflags: &ldflags ["-s -w -X github.com/coolguy1771/signalbox-core/internal/config.Version={{ .Version }}"]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+  - id: signalbox-dispatcher
+    main: ./cmd/signalbox-dispatcher
+    binary: signalbox-dispatcher
+    env: *env
+    goos: *goos
+    goarch: *goarch
+    flags: *flags
+    ldflags: *ldflags
+    mod_timestamp: "{{ .CommitTimestamp }}"
+  - id: signalbox-migrate
+    main: ./cmd/signalbox-migrate
+    binary: signalbox-migrate
+    env: *env
+    goos: *goos
+    goarch: *goarch
+    flags: *flags
+    ldflags: *ldflags
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+    files: [README.md, SECURITY.md]
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+sboms:
+  - artifacts: archive
+
+signs:
+  - cmd: cosign
+    artifacts: checksum
+    signature: "${artifact}.sigstore.json"
+    args: [sign-blob, "--bundle=${signature}", "${artifact}", --yes]
+
+dockers_v2:
+  - id: signalbox-api
+    ids: [signalbox-api]
+    images: [ghcr.io/coolguy1771/signalbox-api]
+    tags:
+      - "{{ .Version }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms: [linux/amd64, linux/arm64]
+    build_args: {BINARY: signalbox-api}
+    annotations:
+      org.opencontainers.image.source: https://github.com/coolguy1771/signalbox-core
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.version: "{{ .Version }}"
+  - id: signalbox-dispatcher
+    ids: [signalbox-dispatcher]
+    images: [ghcr.io/coolguy1771/signalbox-dispatcher]
+    tags:
+      - "{{ .Version }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms: [linux/amd64, linux/arm64]
+    build_args: {BINARY: signalbox-dispatcher}
+    annotations:
+      org.opencontainers.image.source: https://github.com/coolguy1771/signalbox-core
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.version: "{{ .Version }}"
+  - id: signalbox-migrate
+    ids: [signalbox-migrate]
+    images: [ghcr.io/coolguy1771/signalbox-migrate]
+    tags:
+      - "{{ .Version }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms: [linux/amd64, linux/arm64]
+    build_args: {BINARY: signalbox-migrate}
+    annotations:
+      org.opencontainers.image.source: https://github.com/coolguy1771/signalbox-core
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.version: "{{ .Version }}"
+
+changelog:
+  use: github
+  sort: asc
+  groups:
+    - title: Features
+      regexp: '^.*?feat(\(.+\))?!?:.+$'
+      order: 0
+    - title: Bug fixes
+      regexp: '^.*?fix(\(.+\))?!?:.+$'
+      order: 1
+    - title: Others
+      order: 999
+  filters:
+    exclude: ['^docs', '^test', '^chore', '^ci']
+
+release:
+  github: {owner: coolguy1771, name: signalbox-core}
+  prerelease: auto
