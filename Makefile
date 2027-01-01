@@ -1,7 +1,7 @@
 # renovate: datasource=go depName=golang.org/x/vuln
 GOVULNCHECK_VERSION := v1.11.0
 # renovate: datasource=go depName=github.com/sqlc-dev/sqlc
-SQLC_VERSION := v1.31.1
+SQLC_VERSION := v1.32.0
 
 SQLC := go run github.com/sqlc-dev/sqlc/cmd/sqlc@$(SQLC_VERSION)
 MIGRATIONS := internal/postgres/migrations
